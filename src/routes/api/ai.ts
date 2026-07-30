@@ -36,6 +36,7 @@ export const Route = createFileRoute("/api/ai")({
           }),
         });
 
+        console.log("[ai] upstream status", upstream.status);
         if (!upstream.ok || !upstream.body) {
           const detail = await upstream.text().catch(() => "");
           const message =
