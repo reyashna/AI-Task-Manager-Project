@@ -54,34 +54,39 @@ export const Route = createFileRoute("/api/ai")({
         let buffer = "";
 
         const stream = new ReadableStream<Uint8Array>({
-          async pull(controller) {
-            const { done, value } = await reader.read();
-            if (done) {
-              controller.close();
-              return;
-            }
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop() ?? "";
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const data = trimmed.slice(5).trim();
-              if (!data || data === "[DONE]") continue;
-              try {
-                const event = JSON.parse(data);
-                if (event.type === "response.output_text.delta" && event.delta) {
-                  controller.enqueue(encoder.encode(event.delta as string));
+          async start(controller) {
+            try {
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split("\n");
+                buffer = lines.pop() ?? "";
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (!trimmed.startsWith("data:")) continue;
+                  const data = trimmed.slice(5).trim();
+                  if (!data || data === "[DONE]") continue;
+                  try {
+                    const event = JSON.parse(data);
+                    if (event.type === "response.output_text.delta" && event.delta) {
+                      controller.enqueue(encoder.encode(event.delta as string));
+                    }
+                  } catch {
+                    /* ignore partial frames */
+                  }
                 }
-              } catch {
-                /* ignore partial frames */
               }
+              controller.close();
+            } catch (e) {
+              controller.error(e);
             }
           },
           cancel(reason) {
             return reader.cancel(reason);
           },
         });
+
 
         return new Response(stream, {
           headers: {
