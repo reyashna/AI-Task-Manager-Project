@@ -17,6 +17,7 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as SummarizerRouteImport } from './routes/summarizer'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as ApiPingRouteImport } from './routes/api/ping'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const ApiAiRoute = ApiAiRouteImport.update({
   path: '/api/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPingRoute = ApiPingRouteImport.update({
+  id: '/api/ping',
+  path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/summarizer': typeof SummarizerRoute
   '/tasks': typeof TasksRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/ping': typeof ApiPingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/summarizer': typeof SummarizerRoute
   '/tasks': typeof TasksRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/ping': typeof ApiPingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/summarizer': typeof SummarizerRoute
   '/tasks': typeof TasksRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/ping': typeof ApiPingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/summarizer'
     | '/tasks'
     | '/api/ai'
+    | '/api/ping'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/summarizer'
     | '/tasks'
     | '/api/ai'
+    | '/api/ping'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/summarizer'
     | '/tasks'
     | '/api/ai'
+    | '/api/ping'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   SummarizerRoute: typeof SummarizerRoute
   TasksRoute: typeof TasksRoute
   ApiAiRoute: typeof ApiAiRoute
+  ApiPingRoute: typeof ApiPingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ping': {
+      id: '/api/ping'
+      path: '/api/ping'
+      fullPath: '/api/ping'
+      preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,7 +224,18 @@ const rootRouteChildren: RootRouteChildren = {
   SummarizerRoute: SummarizerRoute,
   TasksRoute: TasksRoute,
   ApiAiRoute: ApiAiRoute,
+  ApiPingRoute: ApiPingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
